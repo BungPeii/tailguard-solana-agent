@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TailGuard — Solana Long-Tail Guardian Agent</title>
+<style>
+:root{--bg:#070b12;--card:#0e1622;--line:#1d2b3d;--text:#e8f1f8;--muted:#93a7ba;--green:#8dc647;--purple:#9945ff;--teal:#14f195;--red:#ff5c6c;--amber:#ffb454}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 480px at 15% -10%,rgba(153,69,255,.28),transparent),radial-gradient(900px 480px at 90% -10%,rgba(20,241,149,.16),transparent),var(--bg);color:var(--text)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+.badge{display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12.5px;letter-spacing:.04em}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.02;margin:16px 0 10px}h1 .g{background:linear-gradient(90deg,var(--teal),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:17px;max-width:760px;line-height:1.55}
+.scan{display:flex;gap:10px;margin:26px 0 12px;flex-wrap:wrap}
+input{flex:1;min-width:280px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;color:var(--text);font-size:15px;font-family:ui-monospace,monospace}
+button{background:linear-gradient(90deg,var(--purple),#6d28d9);color:#fff;border:0;border-radius:14px;padding:15px 22px;font-size:15px;font-weight:700;cursor:pointer}
+button.ghost{background:var(--card);border:1px solid var(--line);color:var(--text)}
+button:disabled{opacity:.55;cursor:wait}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.chip{background:var(--card);border:1px solid var(--line);color:var(--muted);padding:7px 13px;border-radius:999px;font-size:13px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:rgba(14,22,34,.92);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.card h3{margin:0 0 14px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.verdict{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.score{font-size:56px;font-weight:800;line-height:1}.score small{font-size:18px;color:var(--muted)}
+.pill{padding:7px 14px;border-radius:999px;font-weight:800;font-size:14px}
+.pass{background:rgba(20,241,149,.15);color:var(--teal)}.watch{background:rgba(255,180,84,.15);color:var(--amber)}.risk{background:rgba(255,92,108,.15);color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:16px}
+.stat{background:#0a121e;border:1px solid var(--line);border-radius:14px;padding:13px}.stat b{display:block;font-size:17px;margin-top:4px}.stat span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.factor{margin:13px 0}.factor .row{display:flex;justify-content:space-between;font-size:14px}.factor .detail{color:var(--muted);font-size:12.5px;margin-top:3px}
+.bar{height:8px;background:#16222f;border-radius:99px;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--teal))}
+.memo p{line-height:1.6;margin:9px 0;color:#d7e5f0}
+.trace{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--muted);line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.src{font-size:13px;line-height:1.9;color:var(--muted)}.src code{color:#bcd3e6;font-size:12px}
+.alert{border:1px solid rgba(255,92,108,.5);background:rgba(255,92,108,.1);border-radius:14px;padding:13px 16px;margin-bottom:12px}
+.pool{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.pool:last-child{border:0}
+footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:8px}
+.hidden{display:none}.err{color:var(--red)}
+</style></head><body><div class="wrap">
+<span class="badge">SUPERTEAM × COINGECKO · LONG TAIL · AI AGENTS TRACK</span>
+<h1>Tail<span class="g">Guard</span> 🛡️</h1>
+<p class="sub">An autonomous guardian agent for Solana's long tail. Paste any token mint — TailGuard cross-checks <b>CoinGecko onchain data</b> against <b>Solana RPC ground truth</b>, scores the risk with reasons, explains the move vs SOL/BTC, and keeps watching for liquidity drains. Read-only. It never signs, never holds keys.</p>
+
+<div class="scan"><input id="addr" placeholder="Paste a Solana token mint address…" value="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">
+<button id="go">Run guardian scan</button><button id="watchBtn" class="ghost">▶ Watch (60s)</button></div>
+<div class="chips">
+<span class="chip" data-a="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</span>
+<span class="chip" data-a="EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm">dogwifhat</span>
+<span class="chip" data-a="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">Jupiter</span>
+<span class="chip" data-a="So11111111111111111111111111111111111111112">Wrapped SOL</span>
+<span class="chip" data-a="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</span>
+</div>
+<div id="alerts"></div>
+<div class="grid"><div>
+  <div class="card hidden" id="resultCard"><h3>Guardian verdict</h3><div id="result"></div></div>
+  <div class="card hidden" id="memoCard"><h3>Agent memo — every figure sourced</h3><div class="memo" id="memo"></div></div>
+  <div class="card hidden" id="factorCard"><h3>Why this score</h3><div id="factors"></div></div>
+</div><div>
+  <div class="card"><h3>Agent trace</h3><div class="trace" id="trace">Idle. Run a scan and watch the agent plan, gather, score and write.</div></div>
+  <div class="card hidden" id="srcCard"><h3>Sources &amp; unknowns</h3><div class="src" id="sources"></div></div>
+  <div class="card"><h3>Trending Solana pools (CoinGecko)</h3><div id="trending">Loading…</div></div>
+</div></div>
+<footer>Data powered by <b>CoinGecko API</b>. Guardian scores and verdicts are TailGuard's own model, not CoinGecko fields. Solana reads via public mainnet RPC. Not financial advice.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>n==null?"—":Intl.NumberFormat("en-US",{maximumFractionDigits:n<1?6:0}).format(n);
+const pct=n=>n==null?"—":(n>0?"+":"")+Number(n).toFixed(2)+"%";
+let timer=null;
+async function scan(){
+  const a=$("addr").value.trim(); $("go").disabled=true; $("go").textContent="Agent working…";
+  $("trace").textContent="Planning scan for "+a+" …";
+  try{
+    const r=await fetch("/api/scan?address="+encodeURIComponent(a)); const d=await r.json();
+    if(!d.ok){$("trace").innerHTML='<span class="err">'+d.error+"</span>";return;}
+    const f=d.facts,s=d.score;
+    const cls=s.verdict==="GUARDIAN PASS"?"pass":s.verdict==="WATCH"?"watch":"risk";
+    $("resultCard").classList.remove("hidden");$("memoCard").classList.remove("hidden");$("factorCard").classList.remove("hidden");$("srcCard").classList.remove("hidden");
+    $("result").innerHTML=`<div class="verdict"><div class="score">${s.score??"—"}<small>/100</small></div>
+      <div><span class="pill ${cls}">${s.verdict}</span><div style="margin-top:9px;font-size:19px;font-weight:700">${f.name??"Unknown token"} ${f.symbol?"($"+f.symbol+")":""}</div>
+      <div style="color:var(--muted);font-size:13px">${s.confidence}% data confidence · CoinGecko plan: ${d.plan}</div></div></div>
+      <div class="stats">
+      <div class="stat"><span>Price</span><b>$${fmt(f.priceUsd)}</b></div>
+      <div class="stat"><span>24h change</span><b>${pct(f.change24h)}</b></div>
+      <div class="stat"><span>Liquidity reserve</span><b>$${fmt(f.totalReserveUsd)}</b></div>
+      <div class="stat"><span>Volume 24h</span><b>$${fmt(f.volume24hUsd)}</b></div>
+      <div class="stat"><span>Market cap</span><b>$${fmt(f.marketCapUsd)}</b></div>
+      <div class="stat"><span>Holders</span><b>${fmt(f.holders)}</b></div>
+      <div class="stat"><span>Mint authority</span><b>${f.mintAuthority?"⚠️ LIVE":"✅ Renounced"}</b></div>
+      <div class="stat"><span>Freeze authority</span><b>${f.freezeAuthority?"⚠️ LIVE":"✅ Renounced"}</b></div></div>`;
+    $("memo").innerHTML=d.memo.map(l=>"<p>"+l+"</p>").join("");
+    $("factors").innerHTML=s.factors.map(x=>`<div class="factor"><div class="row"><span>${x.label}</span><b>${x.score==null?"no data":x.score+"/100"}</b></div>
+      <div class="bar"><i style="width:${x.score??0}%"></i></div><div class="detail">${x.detail}</div></div>`).join("");
+    $("trace").textContent=d.trace.map(t=>"▸ "+t.name+": "+t.detail).join("\n");
+    $("sources").innerHTML=d.sources.map(x=>`${x.ok?"✓":"✗"} ${x.label}<br><code>${x.endpoint}</code>${x.ok?"":" — "+x.error}`).join("<br>")
+      +(d.unknowns.length?'<br><br><b style="color:var(--amber)">Unknowns (never invented):</b><br>'+d.unknowns.map(u=>"• "+u).join("<br>"):"");
+    $("alerts").innerHTML=(d.alerts||[]).map(a=>`<div class="alert">🚨 <b>${a.level.toUpperCase()}</b> — ${a.text}</div>`).join("");
+  }catch(e){$("trace").innerHTML='<span class="err">'+e.message+"</span>";}
+  finally{$("go").disabled=false;$("go").textContent="Run guardian scan";}
+}
+$("go").onclick=scan;
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{$("addr").value=c.dataset.a;scan();});
+$("watchBtn").onclick=()=>{ if(timer){clearInterval(timer);timer=null;$("watchBtn").textContent="▶ Watch (60s)";}
+  else{scan();timer=setInterval(scan,60000);$("watchBtn").textContent="⏸ Watching… tap to stop";} };
+fetch("/api/trending").then(r=>r.json()).then(d=>{
+  $("trending").innerHTML=d.ok?d.pools.map(p=>`<div class="pool"><span>${p.name??"pool"}</span><span style="color:var(--muted)">$${fmt(p.reserveUsd)} liq · ${pct(p.priceChange24h)}</span></div>`).join("")
+  :'<span style="color:var(--muted)">Unavailable without a CoinGecko API key ('+d.error+'). Add COINGECKO_API_KEY to .env.</span>';
+}).catch(()=>{$("trending").textContent="Unavailable.";});
+scan();
+</script></body></html>
